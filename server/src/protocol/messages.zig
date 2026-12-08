@@ -2587,7 +2587,8 @@ pub const PaneView = struct {
         .id = "The id of the pane.",
         .title = "The title of the pane: the title that its program set, else the name of its process.",
         .process = "The name of the foreground process. Null when the app does not know it.",
-        .state = "idle, running, or done: a run ended and nobody looked at the pane since.",
+        .state = "idle, running, or done: a run ended and nobody looked at the pane since. The CLI prints failed for done with failed.",
+        .failed = "True with done: the session's run that ended failed (attention.failed). It clears with done.",
         .mirror = "True when another window of the app also shows the session of the pane.",
         .leader = "True when this pane sets the size of the pty of its session.",
     };
@@ -2596,6 +2597,7 @@ pub const PaneView = struct {
     title: []const u8,
     process: ?[]const u8 = null,
     state: PaneRunState,
+    failed: bool = false,
     mirror: bool,
     leader: bool,
 };
