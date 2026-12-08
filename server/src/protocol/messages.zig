@@ -1837,6 +1837,7 @@ pub const PaletteInfo = struct {
         .description = "The description of the palette.",
         .keybind = "The keybind of the palette, as the user wrote it.",
         .@"error" = "Why the app cannot read the file. Null when it reads.",
+        .problems = "What is wrong in a file that reads, for example an icon that is not an SF Symbol on this Mac. Null when nothing is wrong.",
     };
 
     id: []const u8,
@@ -1845,13 +1846,14 @@ pub const PaletteInfo = struct {
     description: ?[]const u8 = null,
     keybind: ?[]const u8 = null,
     @"error": ?[]const u8 = null,
+    problems: ?[]const []const u8 = null,
 };
 
 /// The app reads the files again when one changed, so a client checks a
 /// palette that it wrote.
 pub const PaletteList = struct {
     pub const name = "palette.list";
-    pub const doc = "Lists the palette files of the installed extensions, with the error of each file that does not read.";
+    pub const doc = "Lists the palette files of the installed extensions, with the error of each file that does not read and the problems of each file that reads.";
     pub const since = 3;
     pub const senders: []const Trust = &.{.local};
 
