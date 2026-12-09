@@ -58,8 +58,9 @@ The script has these rules. We learned each one with the real app:
 - **The time of a focus comes from the start mark, never from a delay.** The recorder's `.command` file writes the guest's time when it starts. `take_mark` changes it to the host's clock (one `ssh` call measures the difference) and adds `TAKE_REC_LAG`, the 0.7 s that `screencapture` needs before it records (issue 0755).
 - **The rules of a zoom are in `zoom.py`.** A timeline that breaks one stops the encode. Tune the numbers on the first real clip.
   - A zoom of at most 2x (`ZOOM_MAX`). A view is never narrower than the clip (`OUT_W`), so the clip never upscales the master.
-  - An ease of 0.5 to 0.7 s (smoothstep).
-  - A hold of at least 1.2 s before the next move.
+  - An ease of 0.8 to 1.2 s (default 1 s).
+  - **The ease is on the zoom factor, not on the width** (`ease_at`): a smoothstep on the log of the width, with x and y affine in the width.
+  - A hold of at least 1.2 s before the next move. A first `full` is no move.
   - `full` at the end, reached before the clip ends.
   - A view keeps the aspect of the crop and stays inside it.
 - **The moving crop is ffmpeg's `zoompan`, not `crop`.** `crop` evaluates its width and height one time only. `zoompan` rounds x and y to the chroma grid, so the graph converts to `yuv444p` before it.
@@ -69,4 +70,4 @@ The script has these rules. We learned each one with the real app:
   - The alias `demo-box` goes first in the guest's `~/.ssh/config`, between marks, with the key in `~/.ssh/demo-box-macterm-take`. The guest's `/etc/hosts` names the address `demo-box`, so the password prompt of ssh names the alias, not an address. The block decides the login of the pane (`key` or `password`). `host_ssh` always forces the key, and gives the host the words as they are.
   - **The take refuses to go on unless the alias answers with the marker of the image** (`/etc/macterm-demo`), so a name collision never points a take at a real machine. A refusal removes the container, the alias and the hosts line.
   - `host_down` removes the container first, then the alias, the key and the hosts line. `take_end` calls it first, so the EXIT trap does it on every exit. A user agent with a slot of its own runs `vm/host.sh -s <slot> up` and `down`.
-- `python3 -m unittest discover -s scripts/record-demos/vm` tests `zoom.py`, the focus part of `lib.sh` and `host.sh` (with a fake `podman`, `vm` and guest) with no VM. Its synthetic recording has two boxes at known places, and the test finds them in each frame of the clip. It needs ffmpeg. `Checks / VM Tool` runs it (the `vm` area of `.github/path-areas`). Check the shell files with `shellcheck -x`.
+- `python3 -m unittest discover -s scripts/record-demos/vm` tests `zoom.py`, the focus part of `lib.sh` and `host.sh` (with a fake `podman`, `vm` and guest) with no VM. Its synthetic recording has a variable frame rate and two boxes at known places, and the test finds them in each frame of the clip. It fails when one frame does more than `STEP_MAX` of a zoom, or when a zoom does not ease in and out. It needs ffmpeg. `Checks / VM Tool` runs it (the `vm` area of `.github/path-areas`). Check the shell files with `shellcheck -x`.
