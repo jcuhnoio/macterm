@@ -548,6 +548,11 @@ struct SidebarOutline: NSViewRepresentable {
                 ? config.selection.filter { item in entries[item].map { outline.row(forItem: $0) < 0 } ?? false }
                 : []
             config.onSelect(Set(picked).union(hidden))
+            // A selection of the user gives the sidebar the keys of its
+            // window, so that the arrows, Return and Cmd-Delete go on to act
+            // on the rows (`SidebarKeyResponder`). AppKit does not always
+            // give the keys to an outline view for a click on its row.
+            SidebarKeyFocus.giveKeys(to: outline)
         }
 
         func outlineViewItemWillCollapse(_: Notification) {
